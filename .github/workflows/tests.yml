@@ -21,6 +21,9 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
+      - run: | # check.py looks for Chrome where a Mac keeps it
+          sudo mkdir -p "/Applications/Google Chrome.app/Contents/MacOS"
+          sudo ln -s /usr/bin/google-chrome "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
       - run: git checkout -q HEAD^1 -- harness/package.json harness/package-lock.json
       - run: cd harness && npm ci && python3 -I -B ../check.py --update-refs fixture
       - run: |
