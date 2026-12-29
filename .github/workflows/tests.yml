@@ -1,0 +1,29 @@
+# Runs on every pull request. Pictures differ between computers, so the old packages draw the reference and the new ones must match it.
+# A nightly job merges a small Dependabot update by itself only if test-all passed, so keep that name,
+# and keep these steps using the packages for real.
+name: Tests
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-all:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Actions are pinned to a commit (tag in the comment).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # the PR and what it merges into
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: git checkout -q HEAD^1 -- harness/package.json harness/package-lock.json
+      - run: cd harness && npm ci && python3 -I -B ../check.py --update-refs fixture
+      - run: |
+          git checkout -q HEAD -- harness/package.json harness/package-lock.json
+          cd harness && npm ci
+          python3 -I -B ../check.py
